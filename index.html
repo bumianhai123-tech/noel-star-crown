@@ -77,10 +77,11 @@ dialog p{line-height:1.8}
 .playing main{cursor:default}
 #quit{position:absolute;top:var(--top);right:var(--edge);opacity:0;pointer-events:none;transition:opacity .4s}
 .playing.reveal #quit{pointer-events:auto;opacity:.94}
-.drawing .controls,.drawing .tools button:not(#music),.drawing.received #theme{opacity:0;visibility:hidden;pointer-events:none}
-.drawing .tools{margin-left:auto}
+.drawing .controls,.drawing.received #theme{opacity:0;visibility:hidden;pointer-events:none}
+.drawing .tools{margin-left:auto;gap:6px}
+.drawing .tools button:not(#music,#early){display:none}
 #early{display:none;font-size:13px;border-radius:24px;width:auto;padding:0 12px;gap:7px}
-.drawing:not(.veil):not(.received) #early{display:flex;position:fixed;top:var(--top);right:calc(var(--edge) + 46px);opacity:.81}
+.drawing:not(.veil):not(.received) #early{display:flex;opacity:.81}
 #early svg{width:17px}
 @media(max-width:640px),(max-height:540px){
  :root{--edge:3.6vw;--top:calc(14px + env(safe-area-inset-top));--bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -142,17 +143,17 @@ dialog p{line-height:1.8}
 <canvas id="scene"></canvas><canvas id="fx"></canvas><canvas id="greeting" aria-label="Merry Christmas"></canvas>
 </main>
 <div class="hud">
-<button id="early" class="round"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 7 7.4 5.3a2.8 2.8 0 0 0 3.2 0L21 7"/></svg>写祝福</button>
 <header>
 <button id="theme" aria-expanded="false" aria-controls="choices"><i class="swatch s0"></i><span>黑金</span><svg class="chev" viewBox="0 0 16 16"><path d="m3 10 5-5 5 5"/></svg></button>
 <aside id="choices" hidden aria-label="选择圣诞树配色"></aside>
 <div class="tools">
+<button id="early" class="round"><svg viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 7 7.4 5.3a2.8 2.8 0 0 0 3.2 0L21 7"/></svg>写祝福</button>
 <button id="replay" title="重绘圣诞树 (R)" aria-label="重绘圣诞树"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7.2M3 4v7h7"/></svg></button>
+<button id="capture" class="round" title="保存画面" aria-label="保存画面"><svg viewBox="0 0 24 24"><path d="M8 6.5 9.6 4h4.8L16 6.5h3.4A2.6 2.6 0 0 1 22 9v8a2.6 2.6 0 0 1-2.6 2.5H4.6A2.6 2.6 0 0 1 2 17V9a2.6 2.6 0 0 1 2.6-2.5Z"/><circle cx="12" cy="12.8" r="4.1"/></svg></button>
+<button id="full" class="round" title="全屏欣赏" aria-label="全屏欣赏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
 <button id="music" class="round" title="开启配乐" aria-label="开启配乐" aria-pressed="false">
 <svg viewBox="0 0 24 24" class="note"><path d="M9 17.5V5.7l11-2v11.8M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.55"/><ellipse cx="17" cy="15.5" rx="3" ry="2.55"/></svg>
 <svg viewBox="0 0 24 24" class="equalizer" stroke-width="2"><path d="M4 7v10"/><path d="M9 4v16"/><path d="M14 6v12"/><path d="M19 8v8"/></svg></button>
-<button id="capture" class="round" title="保存画面" aria-label="保存画面"><svg viewBox="0 0 24 24"><path d="M8 6.5 9.6 4h4.8L16 6.5h3.4A2.6 2.6 0 0 1 22 9v8a2.6 2.6 0 0 1-2.6 2.5H4.6A2.6 2.6 0 0 1 2 17V9a2.6 2.6 0 0 1 2.6-2.5Z"/><circle cx="12" cy="12.8" r="4.1"/></svg></button>
-<button id="full" class="round" title="全屏欣赏" aria-label="全屏欣赏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
 </div>
 </header>
 <div class="controls">
