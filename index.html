@@ -259,14 +259,24 @@ const chimes=(()=>{
   score.addEventListener('playing',()=>{
     if(on&&position()-score.currentTime>.35)score.currentTime=position();
   });
+  // 首屏画好后再缓冲。带版本号的音轨打不开时，用同站原址重试一次。
+  function retry(){
+    if(!score.getAttribute('src').startsWith('track.mp3?')||score.readyState&&!score.error)return false;
+    score.src='track.mp3';
+    if(on)sync();
+    return true;
+  }
+  score.addEventListener('error',retry);
+  score.addEventListener('stalled',retry);
   function sync(){
     if(!on||document.hidden){score.pause();if(ctx)ctx.suspend();return}
     if(ctx)ctx.resume();
     // 连续进入穿越镜头时保持正在播放的音频缓冲。
-    const target=position();
+    const target=position(),source=score.src;
     if(Math.abs(score.currentTime-target)>.12)score.currentTime=target;
     score.play().catch(error=>{
-      if(!on||document.hidden||error.name==='AbortError')return;
+      if(!on||document.hidden||error.name==='AbortError'||source!==score.src)return;
+      if(error.name!=='NotAllowedError'&&retry())return;
       on=false;
       music.setAttribute('aria-pressed','false');label(music,'开启配乐');
       notify('轻点音符重新开启配乐');
@@ -294,6 +304,7 @@ const chimes=(()=>{
         ctx=new (window.AudioContext||window.webkitAudioContext)();
         bus=ctx.createGain();bus.gain.value=.39;bus.connect(ctx.destination);
       }
+      if(!on&&score.error)score.load();
       on=!on;sync();return on;
     },
     hit(kind){
@@ -3161,6 +3172,7 @@ async function start(){
     document.body.classList.remove('kindling');
     requestAnimationFrame(()=>{
       nightPlate.src=plateURL;
+      document.getElementById('score').preload='auto';
       prepareInk(card.name+card.text);
     });
   });
