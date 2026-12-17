@@ -379,9 +379,12 @@ const {cos,sin,PI,sqrt,pow,max,min,abs,floor}=Math,tau=2*PI;
 const range=(a,b)=>a+(b-a)*rand(),bell=()=>rand()+rand()+rand()-1.5;
 const clamp=(v,l=0,h=1)=>Math.min(Math.max(v,l),h);
 const themes=[
-  {name:'黑金',light:[1,.52,.135],bright:[1,.844,.544],ice:[1,.974,.878],pine:[.22,.086,.017]},
-  {name:'月银',light:[.26,.48,.86],bright:[.63,.86,1],ice:[.91,.97,1],pine:[.08,.15,.24]},
-  {name:'玫瑰',light:[.97,.19,.32],bright:[1,.57,.62],ice:[1,.92,.79],pine:[.24,.065,.11]}
+  {name:'黑金',light:[1,.52,.135],bright:[1,.844,.544],ice:[1,.974,.878],pine:[.22,.086,.017],
+    wish:{core:'#fff3d2',accent:'#ffc46b',glow:'#f99731',low:[255,133,40],high:[255,226,136],tint:[1,1,1]}},
+  {name:'月银',light:[.26,.48,.86],bright:[.63,.86,1],ice:[.91,.97,1],pine:[.08,.15,.24],
+    wish:{core:'#daf7ff',accent:'#60cfff',glow:'#287bff',low:[17,116,255],high:[132,241,255],tint:[.38,.89,1]}},
+  {name:'玫瑰',light:[.97,.19,.32],bright:[1,.57,.62],ice:[1,.92,.79],pine:[.24,.065,.11],
+    wish:{core:'#ffe2f4',accent:'#ff659e',glow:'#ef155f',low:[255,17,78],high:[255,152,203],tint:[1,.43,.86]}}
 ];
 function createFir(){
   const data=[],guide=[];
@@ -1017,6 +1020,7 @@ function makeRenderer(canvas,gl,fir){
   attribute vec4 xyzs, info, spiral, word, guide;
   uniform float passage,pull,hit,shine;
   uniform float inscription,wordScale,writing,inkSeconds;
+  uniform vec3 wishTint;
   uniform vec2 paper;
   uniform vec2 res, center, aim;
   uniform float t, zoom, yaw, pitch, blend, beat, intro, disk;
@@ -1236,7 +1240,9 @@ function makeRenderer(canvas,gl,fir){
         vec2 goal=mix(comet,mark,bind)+arc;
         vec2 route=vec2((abs(paper.x)<2.?520.:92.)*side,159.+sin(phase)*104.);
         p=mix(p,paper+goal*wordScale,move)+route*(wordScale*wind);
-        col=mix(col,mix(mix(light,ice,.53+.44*flash),ink,bind),move);
+        // 高亮叠加前先保留主题色，避免密集星尘和小字一起漂白。
+        vec3 pigment=mix(mix(light,ice,.53+.44*flash),ink,bind);
+        col=mix(col,pigment*mix(wishTint,vec3(1.),.54*flash),move);
         float power=mix(.095+.26*flash,.042+.15*flash,crack);
         power+=.21*exp(-pow((abs(time-1.27)*6.),2.))+.09*curl;
         px=mix(px,max(sz*wordScale,min(1.,wordScale*2.65)),smoothstep(.0,.36,move));
@@ -1408,6 +1414,7 @@ function makeRenderer(canvas,gl,fir){
     gl.uniform1f(u.passage,s.passage||0);
     for(let key of ['pull','hit','shine'])gl.uniform1f(u[key],s[key]);
     if(s.inscription){
+      gl.uniform3fv(u.wishTint,theme.wish.tint);
       gl.bindBuffer(gl.ARRAY_BUFFER,inscriptionBuf);
       attr(tree,'word',4,0,0);
     }else gl.disableVertexAttribArray(gl.getAttribLocation(tree.p,'word'));
@@ -1474,8 +1481,8 @@ function makeFallback(canvas,fir){
     function radial(color,gem){
       return sprite(g=>{
         const grad=g.createRadialGradient(gem?-22:0,gem?-28:0,0,0,0,63);
-        const stops=gem?[[0,'#fff'],[.13,'#fff9e7'],[.31,rgb(color,1.3)],[.8,rgb(color,.37)],[.96,rgb(color)],[1,rgb(ice)]]
-          :[[0,rgb(bright)],[.16,rgb(color,.8).replace('rgb(','rgba(').replace(')',',.48)')],[.51,'rgba(255,181,88,.09)'],[1,'rgba(255,175,63,0)']];
+        const stops=gem?[[0,'#fff'],[.13,theme.wish.core],[.31,rgb(color,1.3)],[.8,rgb(color,.37)],[.96,rgb(color)],[1,rgb(ice)]]
+          :[[0,rgb(bright)],[.16,rgb(color,.8).replace('rgb(','rgba(').replace(')',',.48)')],[.51,theme.wish.accent+'17'],[1,theme.wish.glow+'00']];
         for(const [at,c] of stops)grad.addColorStop(at,c);
         g.fillStyle=grad;g.beginPath();g.arc(0,0,63,0,tau);g.fill();
       });
@@ -1490,7 +1497,7 @@ function makeFallback(canvas,fir){
       });
       for(let i=0;i<10;i++){
         g.fillStyle=i%2?rgb(bright,1.34):rgb(light);
-        g.strokeStyle='#fff8c6';g.lineWidth=1.5;
+        g.strokeStyle=theme.wish.core;g.lineWidth=1.5;
         g.beginPath();g.moveTo(0,0);g.lineTo(...corners[i]);g.lineTo(...corners[(i+1)%10]);g.closePath();g.fill();g.stroke();
       }
     });
@@ -1684,6 +1691,7 @@ function traceStroke(g,line,fs,weight){
 }
 const defaultWish='愿所有美好，如期而至';
 function setting(name,text,tall){
+  const {low,high}=theme.wish;
   const standard=!text||text===defaultWish;
   let words=standard?'圣诞快乐':text.trim();
   const sheet=document.createElement('canvas');surface(sheet,480,480);
@@ -1804,9 +1812,9 @@ function setting(name,text,tall){
         const when=stamp(len*(.53*value/len+.29*abs(sin(value*8.8/len))+.18*(.5+.5*sin(p*3.73))));
         if(!mark||p%3===0)samples.push(u+dx,-(v+dy),when,small);
         const grit=sin(1.72*sqrt(dist)+.027*v+.05*u)*.15+sin(271.9*p)*.09;
-        const gold=.5+.27*sin(v*.061+u*.035)+grit;
-        mask[p*4]=255;mask[p*4+1]=133+93*gold;mask[p*4+2]=40+96*gold;
-        marked.push(p*4+3,when,mask[p*4+3]*(.52+.48*gold));
+        const sheen=.5+.27*sin(v*.061+u*.035)+grit;
+        for(let k=0;k<3;k++)mask[p*4+k]=low[k]+(high[k]-low[k])*sheen;
+        marked.push(p*4+3,when,mask[p*4+3]*(.52+.48*sheen));
       }
       const pins=[];
       for(let j=from;j<nibs.length;j++){
@@ -1861,7 +1869,7 @@ function stage(s,W,H,f,portrait){
 function quill(c,s,plan){
   const {width:W,height:H,wordScale:scale,t,inscription:f,writing:progress,bank,tall}=s;
   const u=s.zoom;
-  const white='#fff3d2',gold='#ffc46b',amber='#f99731';
+  const {core:highlight,accent,glow:aura}=s.theme.wish;
   c.save();c.globalCompositeOperation='lighter';
   if(nightPlate.naturalWidth){
     const h=max(tall?H*.624:H,W*.44),w=max(W,h*1.777);
@@ -1878,19 +1886,19 @@ function quill(c,s,plan){
     c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
   }
   function glint(x,y,r,p){
-    halo(x,y,r,amber,.4*p);halo(x,y,r*.41,gold,.58*p);
-    halo(x,y,r*.171,white,.97*p);halo(x,y,r*.094,white,p);
-    halo(x,y,1.86*r,gold,p,.007);
-    c.save();c.translate(x,y);c.rotate(PI*.5);halo(0,0,r*.69,white,p,.016);c.restore();
+    halo(x,y,r,aura,.4*p);halo(x,y,r*.41,accent,.58*p);
+    halo(x,y,r*.171,highlight,.97*p);halo(x,y,r*.094,highlight,p);
+    halo(x,y,1.86*r,accent,p,.007);
+    c.save();c.translate(x,y);c.rotate(PI*.5);halo(0,0,r*.69,highlight,p,.016);c.restore();
   }
   const tipX=s.x,tipY=s.y-u*552;
-  halo(tipX,tipY,605*u,amber,.22);halo(s.x,s.y,674*u,amber,.108);
+  halo(tipX,tipY,605*u,aura,.22);halo(s.x,s.y,674*u,aura,.108);
   glint(tipX,tipY,175*u,.8);
-  halo(s.x,bank,u*766,gold,.47,.012);
-  halo(s.x,bank,u*651,amber,.26,.14);
+  halo(s.x,bank,u*766,accent,.47,.012);
+  halo(s.x,bank,u*651,aura,.26,.14);
   // 近景与远景的雪、被树光照亮的浮尘，还有水中随风破碎的倒影。
   const unit=min(W,H)*.00145;
-  c.fillStyle=gold;
+  c.fillStyle=accent;
   for(let i=0;i<1940;i++){
     const [a,b,d,g,q]=dust[i];
     const flicker=.5+.5*sin(a*23+t*(1+q*2.7));
@@ -1899,7 +1907,7 @@ function quill(c,s,plan){
       const edge=clamp(abs(x-s.px)/(666*scale)+abs(y-s.py)/(307*scale)-.73);
       c.globalAlpha=f*edge*(.19+.58*flicker)*(.3+.7*q);
       const size=unit*(.4+q*1.64);
-      if(g>.959){halo(x,y,(1+9*q)*unit,gold,edge*(.16+.28*flicker))}
+      if(g>.959){halo(x,y,(1+9*q)*unit,accent,edge*(.16+.28*flicker))}
       else if(d>.973){glint(x,y,(5+17*q)*unit,edge*flicker*.78)}
       else c.fillRect(x,y,size,size);
     }else if(i<1450){
@@ -1932,8 +1940,8 @@ function quill(c,s,plan){
     glint(x,y,r*1.28,p*.84);
     c.save();c.translate(x,y);c.rotate(turn);
     c.globalAlpha=f*p*.83;
-    sparkle(c,0,0,r*.43,gold,.76);
-    c.rotate(PI*.25);sparkle(c,0,0,r*.24,white,.8);
+    sparkle(c,0,0,r*.43,accent,.76);
+    c.rotate(PI*.25);sparkle(c,0,0,r*.24,highlight,.8);
     c.restore();
   }
   // 光迹按飞行时间采样，头部发白，尾部散成小颗星屑。
@@ -1944,7 +1952,7 @@ function quill(c,s,plan){
     c.lineJoin='round';c.lineCap='round';
     for(let k=-2;k<=2;k++){
       let [x,y]=track[0];
-      c.strokeStyle=k?gold:white;
+      c.strokeStyle=k?accent:highlight;
       for(let i=1;i<=56;i++){
         const a=i/56,r=a*k*scale*(17+19*sin(3*a)),phase=9*a-t*3.72+k*.66;
         const u=track[i][0]+r*sin(phase),v=track[i][1]+r*cos(phase);
@@ -1960,10 +1968,10 @@ function quill(c,s,plan){
       const [u,v]=track[floor(age*56)];
       const x=u+d*cos(q*tau),y=v+d*sin(q*tau)+age**2*scale*39;
       const p=power*(1-age)**1.44*(.38+.62*r);
-      c.globalAlpha=f*p;c.fillStyle=q>.5?white:gold;
+      c.globalAlpha=f*p;c.fillStyle=q>.5?highlight:accent;
       const l=scale*(1.22+4.5*e*e);
       c.fillRect(x,y,l,l);
-      if(e>.96&&r>.64&&p>.18)sparkle(c,x,y,l*3.2,white);
+      if(e>.96&&r>.64&&p>.18)sparkle(c,x,y,l*3.2,highlight);
     }
   }
   if(!renderer.inscribe&&clock>-.24&&clock<3.2){
@@ -1978,7 +1986,7 @@ function quill(c,s,plan){
       const angle=arm*PI/3+clock*.71+z*2;
       const radius=scale*(294+395*w);
       const size=(2.24+2.9*k)*scale;
-      c.fillStyle=d<.5?white:gold;
+      c.fillStyle=d<.5?highlight:accent;
       c.globalAlpha=f*smooth((clock+.24)/.55)*(1-smooth((clock-1.24)/1.86))*(.39+.51*k);
       c.fillRect(X+((x-X)*m+(y-Y)*n)*(1-q)+cos(angle)*radius*q,
         Y+((y-Y)*m-(x-X)*n)*(1-q)-sin(angle)*radius*.6*q,size,size);
@@ -2008,10 +2016,10 @@ function quill(c,s,plan){
         glint(x,y,scale*(22+v*43),frost*(.2+.76*v*v));
       }
     }
-    const core=shine*smooth((clock+.22)/.42)*(1-smooth((clock-1.18)/.47));
+    const power=shine*smooth((clock+.22)/.42)*(1-smooth((clock-1.18)/.47));
     const impact=Math.exp(-((clock-1.26)**2)*42);
-    halo(X,Y,(282+594*impact)*scale,amber,.29*core+.4*impact);
-    jewel(X,Y,108+157*impact,core,clock*.52);
+    halo(X,Y,(282+594*impact)*scale,aura,.29*power+.4*impact);
+    jewel(X,Y,108+157*impact,power,clock*.52);
     if(clock>1.12){
       const wave=clamp((clock-1.12)/.85);
       for(let i=0;i<650;i++){
@@ -2020,7 +2028,7 @@ function quill(c,s,plan){
         const angle=2*PI*a+.08*wave;
         const x=cos(angle),y=sin(angle);
         const hot=(1-wave)**2*(.35+b*.65);
-        c.globalAlpha=f*hot;c.strokeStyle=l>.33?white:gold;c.lineWidth=max(.6,scale*(1.2+2.26*r));
+        c.globalAlpha=f*hot;c.strokeStyle=l>.33?highlight:accent;c.lineWidth=max(.6,scale*(1.2+2.26*r));
         const len=l**4*93*(1-wave);
         c.beginPath();c.moveTo(px(x*radius),py(y*radius));c.lineTo(px(x*(radius+len)),py(y*(radius+len)));c.stroke();
       }
@@ -2075,14 +2083,14 @@ function quill(c,s,plan){
     const charge=smooth((life+.62)/.46)*(1-smooth((life-.13)/.78));
     const bright=Math.exp(-((life-.63)**2)*16);
     const r=g.fs*scale;
-    if(bright>.01)halo(px(g.cx),py(g.cy),r*.78,gold,.32*bright);
+    if(bright>.01)halo(px(g.cx),py(g.cy),r*.78,accent,.32*bright);
     if(charge>.006){
       const loosen=1-smooth((life+.58)/.75);
       const points=g.pins.map(([x,y],i)=>{
         const a=i*2.4+loosen*1.62;
         return [px(x)+cos(a)*loosen*r*.45,py(y)+sin(a)*loosen*r*.45];
       });
-      c.strokeStyle=gold;c.lineWidth=max(.45,1.62*scale);
+      c.strokeStyle=accent;c.lineWidth=max(.45,1.62*scale);
       c.globalAlpha=f*charge*.51;c.beginPath();
       for(const [x,y] of points)c.lineTo(x,y);
       c.stroke();
@@ -2102,24 +2110,24 @@ function quill(c,s,plan){
   }
   // 最后的星芒重新结成小雪晶，悬在祝福上方。
   if(end>.55){
-    const glow=smooth((end-.55)/.49),flare=Math.exp(-((end-.94)**2)*20);
+    const opacity=smooth((end-.55)/.49),flare=Math.exp(-((end-.94)**2)*20);
     const y=py(-plan.bottom-141);
     const r=scale*(69+17*flare);
-    c.save();c.translate(X,y);c.rotate((1-glow)*.46+sin(t*.68)*.045);
-    c.lineWidth=max(.6,2*scale);c.strokeStyle=white;
+    c.save();c.translate(X,y);c.rotate((1-opacity)*.46+sin(t*.68)*.045);
+    c.lineWidth=max(.6,2*scale);c.strokeStyle=s.theme===themes[0]?highlight:accent;
     for(let i=0;i<6;i++){
       c.rotate(PI/3);
-      c.globalAlpha=glow*f*.89;
+      c.globalAlpha=opacity*f*.89;
       c.beginPath();c.moveTo(0,0);c.lineTo(0,-r);
       for(let j=0;j<2;j++)for(let a of [-1,1]){
         c.moveTo(0,-r*(.29+.29*j));c.lineTo(r*a*(.26-.09*j),-r*(.54+.26*j));
       }
       c.stroke();
-      sparkle(c,0,-r,10*scale,gold);
+      sparkle(c,0,-r,10*scale,accent);
     }
     c.restore();
-    jewel(X,y,63+180*flare,glow,.2*sin(t));
-    halo(X,y,scale*462,amber,glow*.24,.042);
+    jewel(X,y,63+180*flare,opacity,.2*sin(t));
+    halo(X,y,scale*462,aura,opacity*.24,.042);
   }
   c.restore();
 }
@@ -2261,6 +2269,7 @@ function burst(x,y,loud=true){
 }
 function effects(){
   const c=pen;
+  const {core,accent}=theme.wish;
   c.clearRect(0,0,w,h);
   c.save();c.globalCompositeOperation='lighter';
   const skyTime=reduced?0:t;
@@ -2270,13 +2279,13 @@ function effects(){
   for(let [x,y,q,p] of stars){
     const f=.5+.47*sin(p+skyTime*(.72+q));c.globalAlpha=env*f*(.19+q*.37);
     const px=x*w,py=y*h,r=(.27+.8*q)*d;
-    if(q>.92)sparkle(c,px,py,r*(2+4*f),'#fff2d5');
-    else{c.fillStyle='#ffebcc';c.fillRect(px,py,r,r)}
+    if(q>.92)sparkle(c,px,py,r*(2+4*f),card.theme?core:'#fff2d5');
+    else{c.fillStyle=card.theme?core:'#ffebcc';c.fillRect(px,py,r,r)}
   }
   while(trails.length&&t-trails[0].t>.66)trails.shift();
   for(let obj of trails){
     let a=t-obj.t;
-    c.globalAlpha=(1-a/.66)**2;sparkle(c,obj.x+obj.dx*a*d,obj.y+(obj.dy+54*a)*a*d,obj.r*d,'#ffe2a2');
+    c.globalAlpha=(1-a/.66)**2;sparkle(c,obj.x+obj.dx*a*d,obj.y+(obj.dy+54*a)*a*d,obj.r*d,card.theme?accent:'#ffe2a2');
   }
   for(let b of bursts){
     let a=t-b.t;if(a<0||a>2)continue;
