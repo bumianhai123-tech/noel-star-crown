@@ -138,7 +138,7 @@ dialog p{line-height:1.8}
 </style>
 </head>
 <body class="drawing veil kindling">
-<audio id="score" preload="none" loop src="track.mp3?v=snowbox"></audio>
+<audio id="score" preload="none" loop src="track.mp3?v=crown2"></audio>
 <main id="world" aria-label="可拖动旋转的星光圣诞树，点击燃放烟花">
 <canvas id="scene"></canvas><canvas id="fx"></canvas><canvas id="greeting" aria-label="Merry Christmas"></canvas>
 </main>
@@ -251,13 +251,13 @@ Legal Terms
 // 离线配乐与粒子演出使用同一时间轴。
 const chimes=(()=>{
   const score=document.getElementById('score');
-  let on=false,ctx,bus,lastHit=-1;
+  let on=false,ctx,bus,lastHit=-1,hold=0;
   const tones={burst:[81,86],theme:[74,81],wish:[69,74,78,81]};
   const position=()=>(nightShow?16+t-performanceStart:t)%(score.duration||52);
   // 八音盒领奏、竖琴落拍和树顶点亮，同步到音轨里的实际重音。
   const accents=[.14,1.36,2.17,3.4,4.21,5.8,7,8.21,9.01,9.81,10.61,11.41,13.06,14.17,15.25,16.35,17.45,18.44,19.59,21.67,23.58,24.48,25.38,27.18,28.53,29.89,31.24,32.58,33.93,35.31,36.16,36.97,37.51,38.58,39.5,40.4,41.22,44.37,45.29,46.17,47.51,48.81,49.65];
   score.addEventListener('playing',()=>{
-    if(on&&Math.abs(score.currentTime-position())>.35)score.currentTime=position();
+    if(on&&position()-score.currentTime>.35)score.currentTime=position();
   });
   function sync(){
     if(!on||document.hidden){score.pause();if(ctx)ctx.suspend();return}
@@ -275,10 +275,19 @@ const chimes=(()=>{
   document.addEventListener('visibilitychange',sync);
   return {
     sync,
-    clock(t){
-      if(!on||score.paused||score.seeking||score.readyState<3||document.hidden)return t;
+    clock(t,dt){
+      if(!on||score.paused||score.seeking||document.hidden)return t;
+      if(score.readyState<3){
+        // 聚光时容许短暂等候，断网时演出仍能继续。
+        if(!nightShow&&t>=12.65&&t-dt<13.03&&score.currentTime>=12.25&&score.currentTime<13.03&&(hold+=dt)<.65)return t-dt;
+        return t;
+      }
+      hold=0;
       const delta=score.currentTime-position();
-      return Math.abs(delta)>.047&&Math.abs(delta)<.35?t+delta:t;
+      // 卡顿后追上音轨，短暂缓冲后只等音乐赶上，避免点亮动画回放。
+      if(delta>.016&&delta<(score.duration||52)/2)return t+delta;
+      if(delta<-.016&&delta>=-.35)return t+Math.max(-dt,delta);
+      return t;
     },
     toggle(){
       if(!ctx&&(window.AudioContext||window.webkitAudioContext)){
@@ -2838,7 +2847,7 @@ function effects(){
 function frame(now){
   const dt=prev?min(.09,(now-prev)/1000):.015;prev=now;
   t+=dt;
-  if(t<16||nightShow)t=chimes.clock(t);
+  if(t<16||nightShow)t=chimes.clock(t,dt);
   intro=reduced&&!manualIntro?1.3:min(1.3,stroke(t));
   document.body.classList.toggle('drawing',intro<1.3||autoplay&&t<16);
   document.body.classList.toggle('veil',intro<1.164&&t<1.32);
