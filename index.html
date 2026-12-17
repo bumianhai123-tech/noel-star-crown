@@ -138,7 +138,7 @@ dialog p{line-height:1.8}
 </style>
 </head>
 <body class="drawing veil kindling">
-<audio id="score" preload="none" loop src="track.mp3"></audio>
+<audio id="score" preload="none" loop src="track.mp3?v=snowbox"></audio>
 <main id="world" aria-label="可拖动旋转的星光圣诞树，点击燃放烟花">
 <canvas id="scene"></canvas><canvas id="fx"></canvas><canvas id="greeting" aria-label="Merry Christmas"></canvas>
 </main>
@@ -252,15 +252,19 @@ Legal Terms
 const chimes=(()=>{
   const score=document.getElementById('score');
   let on=false,ctx,bus,lastHit=-1;
-  const tones={burst:[84,91,96,100],theme:[81,88],wish:[74,81,86,89,93,98]};
-  const position=()=>((nightShow?16+t-performanceStart:t)+35)%35;
+  const tones={burst:[81,86],theme:[74,81],wish:[69,74,78,81]};
+  const position=()=>(nightShow?16+t-performanceStart:t)%(score.duration||52);
+  // 八音盒领奏、竖琴落拍和树顶点亮，同步到音轨里的实际重音。
+  const accents=[.14,1.36,2.17,3.4,4.21,5.8,7,8.21,9.01,9.81,10.61,11.41,13.06,14.17,15.25,16.35,17.45,18.44,19.59,21.67,23.58,24.48,25.38,27.18,28.53,29.89,31.24,32.58,33.93,35.31,36.16,36.97,37.51,38.58,39.5,40.4,41.22,44.37,45.29,46.17,47.51,48.81,49.65];
   score.addEventListener('playing',()=>{
     if(on&&Math.abs(score.currentTime-position())>.35)score.currentTime=position();
   });
   function sync(){
     if(!on||document.hidden){score.pause();if(ctx)ctx.suspend();return}
     if(ctx)ctx.resume();
-    score.currentTime=position();
+    // 连续进入穿越镜头时保持正在播放的音频缓冲。
+    const target=position();
+    if(Math.abs(score.currentTime-target)>.12)score.currentTime=target;
     score.play().catch(error=>{
       if(!on||document.hidden||error.name==='AbortError')return;
       on=false;
@@ -273,14 +277,13 @@ const chimes=(()=>{
     sync,
     clock(t){
       if(!on||score.paused||score.seeking||score.readyState<3||document.hidden)return t;
-      const stamp=score.currentTime;
-      const gap=Math.abs(stamp-t);
-      return gap>.047&&gap<.35&&stamp<17?stamp:t;
+      const delta=score.currentTime-position();
+      return Math.abs(delta)>.047&&Math.abs(delta)<.35?t+delta:t;
     },
     toggle(){
       if(!ctx&&(window.AudioContext||window.webkitAudioContext)){
         ctx=new (window.AudioContext||window.webkitAudioContext)();
-        bus=ctx.createGain();bus.gain.value=.55;bus.connect(ctx.destination);
+        bus=ctx.createGain();bus.gain.value=.39;bus.connect(ctx.destination);
       }
       on=!on;sync();return on;
     },
@@ -288,8 +291,8 @@ const chimes=(()=>{
       if(!on||!ctx||document.hidden||nightShow||ctx.currentTime-lastHit<.15)return;
       lastHit=ctx.currentTime;
       tones[kind].forEach((pitch,i)=>{
-        const b=lastHit+i*.059;
-        for(const [partial,gain,len] of [[1,.068,1.7],[2.003,.021,.74],[4.12,.006,.39]]){
+        const b=lastHit+i*(kind==='wish'?.115:.086);
+        for(const [partial,gain,len] of [[1,.072,1.8],[1.0024,.014,1.2],[2.005,.009,.55],[5.94,.006,.23]]){
           let osc=ctx.createOscillator(),env=ctx.createGain();
           osc.frequency.value=440*Math.pow(2,(pitch-69)/12)*partial;
           env.gain.setValueAtTime(0,b);env.gain.linearRampToValueAtTime(gain,b+.01);
@@ -299,7 +302,12 @@ const chimes=(()=>{
         }
       });
     },
-    energy(){return on&&!document.hidden?Math.exp(-6*((score.currentTime*1.6)%1)):0}
+    energy(){
+      if(!on||score.paused||document.hidden)return 0;
+      const now=score.currentTime;
+      for(let i=accents.length-1;i>=0;i--)if(now>=accents[i])return Math.exp(-6*(now-accents[i]));
+      return 0;
+    }
   }
 })(); 
 
@@ -2830,7 +2838,7 @@ function effects(){
 function frame(now){
   const dt=prev?min(.09,(now-prev)/1000):.015;prev=now;
   t+=dt;
-  if(t<16&&!nightShow)t=chimes.clock(t);
+  if(t<16||nightShow)t=chimes.clock(t);
   intro=reduced&&!manualIntro?1.3:min(1.3,stroke(t));
   document.body.classList.toggle('drawing',intro<1.3||autoplay&&t<16);
   document.body.classList.toggle('veil',intro<1.164&&t<1.32);
