@@ -124,6 +124,7 @@ dialog p{line-height:1.8}
 #letter .row button:disabled{opacity:.6}
 #letter .row svg{width:17px;height:17px}
 #letter #result{color:#a8a3a0;font-size:12px;margin:4px 0 0;text-align:center}
+#result a,#result button{display:inline-block;margin-left:10px;color:var(--pearl);text-decoration:underline;text-underline-offset:3px;letter-spacing:0}
 #address{margin-top:10px}
 @media(max-width:770px){
  #letter{width:min(456px,94vw);border-radius:19px}
@@ -3161,7 +3162,9 @@ $('#capture').onclick=()=>{
 };
 function resetCopy(){
   $('#address').hidden=true;
-  $('#result').textContent='保存卡片将生成循环动图。';
+  $('#result').textContent=phoneSave
+    ?(appleTouch&&!wechat?'生成后选「存储图像」，或长按卡片保存':'生成后长按卡片，选择保存图片')
+    :(window.showSaveFilePicker?'卡片为 GIF 动图，默认保存到桌面':'保存卡片将生成循环动图。');
 }
 $('#early').onclick=$('#edit').onclick=()=>{
   resetCopy();
@@ -3543,24 +3546,81 @@ async function cardGIF(current){
   }
   return writer.finish();
 }
+// 横屏手机与使用桌面模式的 iPad 也使用系统图片菜单。
+const appleTouch=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+  (/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform)&&navigator.maxTouchPoints>0);
+const phoneSave=appleTouch||navigator.userAgentData?.mobile||/Android|Mobile/i.test(navigator.userAgent);
+const wechat=/MicroMessenger/i.test(navigator.userAgent);
+function downloadOption(status,filename){
+  const link=document.createElement('a');
+  link.href=still.src;link.download=filename;link.textContent='下载原图';
+  status.append(link);
+}
+function albumOptions(status,blob,filename){
+  status.textContent='长按卡片保存到相册';
+  if(wechat)return;
+  downloadOption(status,filename);
+  if(!navigator.share||!navigator.canShare)return;
+  const files=[new File([blob],filename,{type:blob.type})];
+  if(navigator.canShare({files})){
+    const button=document.createElement('button');
+    button.type='button';button.textContent='系统分享';
+    button.onclick=async()=>{
+      button.disabled=true;
+      try{await navigator.share({files})}
+      catch(e){if(e.name!=='AbortError')button.textContent='重试分享'}
+      finally{button.disabled=false}
+    };
+    status.insertBefore(button,status.lastChild);
+    // 耗时较久的 GIF 可能已超出手势有效期，保留直接分享刚生成文件的入口。
+    if(navigator.userActivation?.isActive)button.onclick();
+  }
+}
 async function saveCard(animated){
   if(proofTimer)refreshProof();
   const gift=$('#gift'),png=$('#png'),status=$('#result');
+  const ext=animated?'gif':'png',file='圣诞祝福.'+ext;
   const version=revision,current=()=>dlg.open&&revision===version;
   gift.disabled=png.disabled=true;
-  status.textContent=animated?'正在生成动图…':'正在生成高清静图…';
   try{
+    let handle;
+    if(!phoneSave&&window.showSaveFilePicker){
+      // 文件选择器必须在点击时打开，不能等动图编码完。
+      status.textContent='请选择保存位置…';
+      try{
+        handle=await window.showSaveFilePicker({startIn:'desktop',suggestedName:file,
+          types:[{description:animated?'GIF 动图':'PNG 静图',accept:{['image/'+ext]:['.'+ext]}}]});
+      }catch(e){
+        if(!current())return;
+        if(e.name==='AbortError'){status.textContent='已取消保存';return}
+        if(e.name==='NotAllowedError'){status.textContent='未获得写入权限，请重新选择位置';return}
+      }
+    }
+    if(!current())return;
+    status.textContent=animated?'正在生成动图…':'正在生成高清静图…';
     if(!nightPlate.src)nightPlate.src=plateURL;
     if(!nightPlate.naturalWidth)await nightPlate.decode();
     if(!current())return;
     const blob=animated?await cardGIF(current):await cardPNG();
     if(!current())return;
     if(!blob)throw Error('无法导出');
-    const file=animated?'圣诞祝福.gif':'圣诞祝福.png';
-    if(!/MicroMessenger/i.test(navigator.userAgent))save(blob,file);
-    clearStill();still.src=URL.createObjectURL(blob);still.hidden=false;
-    status.textContent=matchMedia('(pointer:coarse)').matches?'可长按卡片保存图片':animated?'已生成 GIF 动图':'已生成高清 PNG 卡片';
+    if(still.src)URL.revokeObjectURL(still.src);
+    still.src=URL.createObjectURL(blob);still.hidden=false;
     if(still.getBoundingClientRect().top<0)dlg.scrollTop=0;
+    if(phoneSave)albumOptions(status,blob,file);
+    else if(handle){
+      let stream;
+      try{
+        stream=await handle.createWritable();
+        await stream.write(blob);await stream.close();
+        if(current())status.textContent='已保存 '+handle.name;
+      }catch{
+        await stream?.abort().catch(()=>{});
+        if(current()){status.textContent='未能写入所选位置';downloadOption(status,file)}
+      }
+    }else{
+      save(blob,file);status.textContent='已请求下载，请在浏览器下载记录中查看';
+    }
   }catch{
     if(current())status.textContent=animated?'动图生成失败，请重试或保存静图。':'卡片生成失败，请稍后重试。';
   }finally{gift.disabled=png.disabled=false}
