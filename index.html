@@ -53,8 +53,10 @@ header{position:absolute;inset:var(--top) var(--edge) auto;justify-content:space
 .equalizer path:nth-child(3){animation-delay:-.4s}
 @keyframes wave{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
 .controls{position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%)}
-.dock,aside,.notice{background:linear-gradient(158deg,#ffffff0d,transparent 64%),#090b11c7;border:1px solid color-mix(in srgb,var(--pearl) 23%,transparent);box-shadow:inset 0 1px 0 #ffffff0f,0 8px 35px #0007;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--pearl)}
-.dock{padding:5px;border-radius:36px;gap:4px}
+.dock,aside,.notice{border:1px solid color-mix(in srgb,var(--pearl) 23%,transparent);color:var(--pearl)}
+aside,.notice{background:linear-gradient(158deg,#ffffff0d,transparent 64%),#090b11c7;box-shadow:inset 0 1px 0 #ffffff0f,0 8px 35px #0007;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.dock{padding:5px;border-radius:36px;gap:4px;background:#0d1018ee}
+#starplay{background:var(--pearl);background:color-mix(in srgb,var(--accent) 49%,var(--pearl));box-shadow:none}
 .dock button,#theme{font-size:14px;height:44px;border-radius:28px;padding:0 20px;letter-spacing:.04em}
 .dock svg{width:18px;height:18px}
 .gold{background:linear-gradient(118deg,var(--pearl) 5%,color-mix(in srgb,var(--accent) 68%,white) 82%,var(--pearl) 128%);color:#181113;font-weight:600;box-shadow:inset 0 1px 1px #fffb,0 1px 19px color-mix(in srgb,var(--glow) 17%,transparent);height:46px}
@@ -1090,13 +1092,13 @@ function climax(c,s,halo,warm,lit,white,tint){
 
   // 金光冲出树身，前景的流星先掠过镜头，远景的尘埃缓慢沉降。
   c.lineCap='round';
-  for(let i=0;i<2430;i++){
+  for(let i=0;i<1440;i++){
     const [p,q,k,b,g]=dust[i];
     const dt=t-k*k*.34;
     if(dt<0)continue;
     const decay=Math.exp(-dt*(1.48+g*.76));
     const radius=192+pow(p,.52)*1688;
-    const head=radius*(1-decay),tail=radius*decay*(.023+.36*b**6)*min(1,dt*8);
+    const head=radius*(1-decay),tail=radius*decay*(.014+.21*b**6)*min(1,dt*8);
     const angle=q*tau+.023*dt;
     const ca=cos(angle),sa=sin(angle);
     const drift=dt*dt*(23+42*k);
@@ -1117,70 +1119,74 @@ function climax(c,s,halo,warm,lit,white,tint){
       sparkle(c,x,y,r*(1.48+glint*2.7),tint(white,1));
     }
   }
-  // 树心抬起两扇星羽。长羽先张，次羽顺势向下展开，末梢顺着风向脱落。
-  const vanish=smooth((t-1.59)/1.39);
-  const power=smooth(t/.36)*(1-vanish);
-  const wingWidth=min(1100,w/z*.417);
-  const tall=clamp(wingWidth/1000,.54,1);
-  if(power>.002){
-    const sprite=feather(s.theme);
-    c.save();c.scale(wingWidth/1000,1);
-    const back=-598-135*(1-tall);
-    for(const side of [-1,1]){
-      c.save();c.scale(side,1);c.translate(0,28);
-      c.globalAlpha=power;
-      halo(500,-157,570,warm,.12,.81);
-      for(let row=0;row<3;row++){
-        const n=11-row*2;
-        for(let j=n-1;j>=0;j--){
-          const f=j/(n-1),u=f+row*.038;
-          const [p,q]=dust[j+row*24+49];
-          const life=t-.24*f-row*.061;
-          if(life<=0)continue;
-          const opening=1-Math.exp(-life*5.4);
-          const sweep=smooth((life-.01)/.95);
-          const curl=38*sin(3.2*t-1.8*f+side*.11);
-          const x0=98+172*f+row*12;
-          const y0=-110+312*f+58*row;
-          const lengthVariation=58*p+(j%3===0?41:0);
-          const x1=(990-454*u**1.48-145*row+lengthVariation)*opening+127*(1-opening);
-          const y1=(back+891*u**.89+row*107+curl+390*(1-sweep)+q*24-142*vanish)*opening+y0*(1-opening);
-          const dx=x1-x0,dy=y1-y0;
-          const length=Math.hypot(dx,dy);
-          const thickness=(.86+.24*q)*(1.31-.23*row-.43*f)*min(1,length/208);
-          const wave=Math.exp(-((life-.89-f*.37)**2)*22);
-          const alpha=power*smooth(life/.33)*(.69+.18*sin(3.4*t-f*3.3+row)+.13*wave)*(1-.24*row);
-          c.save();c.translate(x0,y0);c.rotate(Math.atan2(dy,dx));
-          c.globalAlpha=alpha;
-          c.drawImage(sprite,0,-224*thickness,length,360*thickness);
-          c.restore();
-          if(row===0){
-            const fire=max(wave,(.5+.5*cos(life*5.3-4.5*f))**8);
-            c.globalAlpha=alpha*(.5+.5*fire);
-            halo(x1,y1,65,lit,.36+.35*fire);
-            halo(x1,y1,161,lit,.82*fire,.009);
-            sparkle(c,x1,y1,5+fire*15,tint(white,1));
-            c.fillStyle=tint(lit,1);
-            for(let k=0;k<75;k++){
-              const [a,b,g,d,v]=dust[k+91*j+(side===1?1400:0)];
-              const age=(g+.68*t)%1;
-              const x=x1+age*(137*a-37)-b*37;
-              const y=y1+age*(190*d-170)+age*age*208*v-vanish*age*440;
-              const rad=.93+v**3*3.6;
-              c.globalAlpha=alpha*(1-age)*(.3+.64*b);
-              c.fillRect(x,y,rad,rad);
-            }
-          }
+  // 粒子最密处映出丝光。亮点从枝内出发，行至羽尖才散开。
+  if(s.plumes)for(const side of [-1,1]){
+    c.save();c.scale(side,-1);
+    for(let j=0;j<11;j++){
+      const f=j*.1,age=t-.08-.31*f;
+      const reach=smooth(age/1.1),sun=smooth((age-.23)/.61);
+      const release=1.69+.07*f;
+      const i=j*4,x0=s.plumes[i],y0=s.plumes[i+1];
+      const dx=s.plumes[i+2]-x0,dy=s.plumes[i+3]-y0;
+      const power=sun*(1-smooth((t-release-.19)/.62))*(.56+.44*smooth((dx-60)/280));
+      if(power<.002)continue;
+      const y=u=>y0+dy*u+reach*wingBend(f,u,age);
+      const end=1-smooth((t-release)/.77);
+      const shade=c.createLinearGradient(x0,0,x0+dx*end,0);
+      shade.addColorStop(0,tint(warm,0));shade.addColorStop(.27,tint(warm,.67));
+      shade.addColorStop(.65,tint(lit,1));shade.addColorStop(.91,tint(white,.87));
+      shade.addColorStop(1,tint(lit,0));c.strokeStyle=shade;
+      for(let line=-4;line<=4;line++){
+        const curl=line*(14+8*sin(j*3.42+line*2.83));
+        const length=end*(1-.051*abs(line));
+        c.beginPath();
+        for(let k=0;k<=26;k++){
+          const u=k/26*length;
+          c.lineTo(x0+dx*u,y(u)+sin(PI*u)*(curl+line*10*sin(6*u-age*2.5+j*.3)));
+        }
+        c.globalAlpha=power*(line?.23:.58);c.lineWidth=line?1.22:2.12;c.stroke();
+        if(!line){
+          c.globalAlpha=power*.092;c.lineWidth=8;c.stroke();
+          c.globalAlpha=power*.034;c.lineWidth=26;c.stroke();
         }
       }
-      c.restore();
+      const u=smooth((age-.21)/(1.15+.17*sin(j*3.8+side*.34)));
+      const x=x0+dx*u;
+      const gleam=(.5+.5*cos(4.5*age-5.94+j*3.38+side*.27))**4;
+      c.globalAlpha=power*(.16+.84*gleam)*(1-smooth((t-release+.15)/.28));
+      halo(x,y(u),59,lit,.84);
+      sparkle(c,x,y(u),7+gleam*11,tint(white,1));
     }
     c.restore();
   }
   c.restore();
 }
 
-// 羽轴与两侧分叉的细金丝一次绘制，展开时只更新关节与羽尖的位置。
+function wingBend(f,u,age){
+  return sin(PI*u)*((199-325*u)*(1-.34*f)+26*sin(7*u-3.7*age+f*4.3));
+}
+
+// 每排羽束都有一处落在松枝内的根，外端先舒展，再随着树顶的光向上扬起。
+const wingPaths=new Float32Array(11*4);
+function spreadWings(time,width){
+  const narrow=clamp((1040-width)/570);
+  for(let j=0;j<11;j++){
+    const f=j/10,age=time-.08-.31*f;
+    const reach=smooth(age/1.1),lift=smooth((age-.21)/1.14);
+    const x=62+f*92,y=124-f*297;
+    const tip=width*(1-(.496-.127*narrow)*f**1.45-.093*sin(4.49*j)**2);
+    const crest=534+71*narrow-820*f**.89-22*sin(2.14*j)**2;
+    const sway=37*sin(2.97*age-2.4-1.57*f)+66*smooth((age-1.47)/1.27);
+    wingPaths[4*j]=x;
+    wingPaths[4*j+1]=y;
+    wingPaths[4*j+2]=x+(tip-x)*reach;
+    wingPaths[4*j+3]=y+reach*(crest-y+sway-(1-lift)*(307-211*f));
+  }
+  return wingPaths;
+}
+
+// 祝福落款的羽毛印记。
+
 const plumes=new Map();
 function feather(theme){
   if(plumes.has(theme))return plumes.get(theme);
@@ -1257,6 +1263,8 @@ function makeRenderer(canvas,gl,fir){
   const tree=program(`precision highp float;
   attribute vec4 xyzs, info, spiral, word, guide;
   uniform float passage,pull,hit,shine;
+  uniform vec3 spread;
+  uniform vec4 plumes[11];
   uniform float inscription,wordScale,writing,inkSeconds;
   uniform vec3 wishTint;
   attribute vec3 pattern;
@@ -1403,6 +1411,49 @@ function makeRenderer(canvas,gl,fir){
     if(d<48.){px=0.;br=0.;}
     if(passage>.05&&blend<1.)px=min(px,mix(144.,max(48.,86.*zoom),smoothstep(.14,.53,passage)));
     if(k!=8.&&k!=9.)col+=bright*glow*.4;
+
+    // 从各层枝针借出光点。以原始高度选择羽束，沿着羽轴拉成细丝。
+    if(spread.x>0.&&k==0.&&abs(xyzs.y)<330.){
+      float seed=spiral.w/(.42+xyzs.y*.00061);
+      if(seed<1.){
+        float id=clamp(floor((330.-xyzs.y)/60.+.68*sin(phase*4.)),0.,10.);
+        float f=id*.1,age=spread.x-.08-.31*f;
+        float signX=sign(dot(xyzs.xz,spread.yz));
+        vec4 path=plumes[int(id)];
+        float u=spiral.x;
+        float start=.18*seed+.13*(1.-u);
+        float join=smoothstep(start,start+.66,age);
+        float width=smoothstep(0.,1.1,age);
+        float hair=phase*.31831-1.;
+        float offset=hair*hair*hair;
+        float fan=sin(3.14159*u);
+        float curve=fan*((199.-325.*u)*(1.-.34*f)+26.*sin(7.*u-3.7*age+f*4.3));
+        float fringe=offset*(56.+37.*u+33.*sin(6.*u-age*2.5+3.*f))+sin(phase*7.+5.*u)*3.;
+        vec2 plume=mix(path.xy,path.zw,u);
+        plume.y+=width*(curve+fringe*(.08+fan)+spiral.z*52.);
+        plume.x+=width*((seed-.5)*18.+offset*(12.+71.*fan));
+        plume.x*=signX;
+
+        // 余烬从羽尖向里松开，先升后落；熄灭的光点在原枝上逐次复明。
+        float loose=1.59+.48*(1.-u)+.24*seed+.07*f+.05*sin(phase*5.);
+        float drift=smoothstep(loose,loose+.56,spread.x);
+        float dim=smoothstep(.27,.8,drift);
+        float flow=phase+drift*2.3+u*4.;
+        plume+=drift*vec2(signX*(22.+103.*cos(flow)),83.+179.*seed+96.*sin(flow)-drift*93.);
+        float moving=join*(1.-step(.8,drift));
+        p=mix(p,plume*zoom,moving);
+        float crest=exp(-pow(abs(age-.37-.82*u)*5.,2.));
+        float silk=1.-smoothstep(.0,.45,abs(hair));
+        float heat=(.19+.27*silk+.88*glint+.39*crest)*(.66+.41*seed+.21*flicker);
+        float size=1.61+.75*seed+2.68*glint+.55*crest;
+        col=mix(col,mix(light,ice,.16+.4*silk+.31*crest),moving);
+        px=mix(px,size*zoom,moving);
+        // 竖屏短羽聚拢时，按可用的跨度压低密度带来的亮斑。
+        float exposure=.5+.5*smoothstep(60.,340.,path.z-path.x);
+        br=mix(br,exposure*heat*width*(.9-.51*f+.51*fan),moving);
+        br*=1.-dim+smoothstep(.8,1.,drift);
+      }
+    }
  
     float morph=smoothstep(0.,1.,clamp(blend*1.28-spiral.w*.28,0.,1.));
     bool tracer=word.w!=4.&&k!=7.&&k!=4.&&k!=5.&&!(k==2.&&tone>.6);
@@ -1727,6 +1778,10 @@ function makeRenderer(canvas,gl,fir){
     gl.bindBuffer(gl.ARRAY_BUFFER,track);attr(tree,"guide",4,0,0);
     let u=tree.u;
     gl.uniform1f(u.passage,s.passage||0);
+    if(s.plumes){
+      gl.uniform3f(u.spread,t-13,cos(s.launch),sin(s.launch));
+      gl.uniform4fv(u['plumes[0]'],s.plumes);
+    }else gl.uniform3f(u.spread,0,0,0);
     for(let key of ['pull','hit','shine'])gl.uniform1f(u[key],s[key]);
     gl.uniform1f(u.bridge,s.bridge||0);
     gl.uniform1f(u.landing,s.land||0);
@@ -1847,6 +1902,7 @@ function makeFallback(canvas,fir){
     ctx.globalCompositeOperation='lighter';
     const cloud=blend&&s.charm?charmCloud(s.twist[2],points.length/12):null;
     const last=cloud&&s.last?.twist?charmCloud(s.last.twist[2],points.length/12):null;
+    const paths=s.plumes,lc=paths&&cos(s.launch),ls=paths&&sin(s.launch);
     let lit=false;
     for(const i of ids){
       const k=points[i+4],tone=points[i+6],phase=points[i+7],r=points[i+8],j=points[i+11];
@@ -1889,6 +1945,27 @@ function makeFallback(canvas,fir){
         const dist=Math.hypot(dx/zoom-pulse[0],dy/zoom-pulse[1]);
         const glow=Math.exp(-((dist-pulse[2]*545)**2)*.00017)*(1-pulse[2]*.4);
         size*=1+glow*.6;alpha+=glow*.5;
+      }
+      if(paths&&!k&&abs(ty)<330){
+        // 无 WebGL 时抽样同一批枝针，沿同一条羽轴移动。
+        const seed=j/(.42+ty*.00061);
+        if(seed<1){
+          const row=clamp(floor((330-ty)/60+.68*sin(phase*4)),0,10);
+          const off=row*4,f=row/10,age=t-13.08-.31*f;
+          const join=smooth((age-.18*seed-.13*(1-r))/.66),reach=smooth(age/1.1);
+          const drift=smooth((t-14.59-.48*(1-r)-.24*seed-.07*f-.05*sin(phase*5))/.56);
+          if(drift<.8){
+            const flow=phase+drift*2.3+r*4;
+            const fan=sin(PI*r),fringe=(phase/PI-1)**3*(56+37*r+33*sin(6*r-2.5*age+3*f));
+            const px=paths[off]+r*(paths[off+2]-paths[off])+drift*(22+103*cos(flow));
+            const py=paths[off+1]+r*(paths[off+3]-paths[off+1])+reach*(wingBend(f,r,age)+fringe*(.08+fan))
+              +drift*(83+179*seed+96*sin(flow)-drift*93);
+            dx+=join*(Math.sign(tx*lc+tz*ls)*px*zoom-dx);
+            dy+=join*(py*zoom-dy);
+            alpha+=join*(reach*(.45+.42*flicker)*(.94-.41*f)-alpha);
+            alpha*=1-smooth((drift-.27)/.53);
+          }else alpha*=smooth((drift-.8)/.2);
+        }
       }
       if(cloud){
         const m=smooth(blend*1.28-j*.28);
@@ -3406,8 +3483,9 @@ function frame(now){
   t+=dt;
   if(t<16||nightShow)t=chimes.clock(t,dt);
   intro=reduced&&!manualIntro?1.3:min(1.3,stroke(t));
-  document.body.classList.toggle('drawing',intro<1.3||autoplay&&t<16);
-  const finaleFocus=autoplay&&menu.hidden&&!dlg.open&&t>=12.03&&t<16;
+  // 拖动只接管旋转。羽翼散尽前，不在画面中途重新铺开工具栏。
+  const finaleFocus=(!reduced||manualIntro)&&menu.hidden&&!dlg.open&&!nightShow&&t>=12.03&&t<16;
+  document.body.classList.toggle('drawing',intro<1.3||autoplay&&t<16||finaleFocus);
   document.body.classList.toggle('veil',intro<1.164&&t<1.32||finaleFocus);
   document.body.classList.toggle('unfolding',finaleFocus);
   blend=clamp(blend+(galaxy?1:-1)*dt*(reduced?4:.54));
@@ -3449,6 +3527,11 @@ function frame(now){
     state.pitch+=(1-rise)*.098;
     state.y+=h*(-(mobile?.106:.16)*close+.025*state.pull+.026*state.shine);
     state.x-=baseZoom*clipPan(t)*close*(mobile?.06:.34);
+  }
+  if(state.ceremony&&after>0){
+    // 按离枝瞬间的朝向分流，拖动树身时光点也不会换边。
+    state.launch=lastState?.launch??yaw;
+    state.plumes=spreadWings(after,min(1090,w*.421/state.zoom));
   }
   lastState=state;
   if(dlg.open){
