@@ -39,8 +39,10 @@ header{position:absolute;inset:var(--top) var(--edge) auto;justify-content:space
 #music{position:absolute;top:var(--top);right:var(--edge);width:auto;min-width:40px;gap:0;transition:opacity .5s,color .4s,background .4s,border-color .4s;padding:0 10px;border:1px solid transparent;filter:none;text-shadow:0 1px 7px #000}
 #music svg{width:18px;height:18px}
 #music span{overflow:hidden;max-width:0;font-size:12px;opacity:0;transition:max-width .42s,opacity .32s,margin .42s}
-.drawing:not(.sounded) #music{border-radius:24px;border-color:color-mix(in srgb,var(--pearl) 24%,transparent);background:#0a090945}
-.drawing:not(.sounded) #music span{max-width:6em;opacity:1;margin-left:7px}
+.drawing:not(.sounded,.unfolding) #music{border-radius:24px;border-color:color-mix(in srgb,var(--pearl) 24%,transparent);background:#0a090945}
+.drawing:not(.sounded,.unfolding) #music span{max-width:6em;opacity:1;margin-left:7px}
+.unfolding #music{opacity:.39}
+.unfolding .hud{visibility:hidden;transition:opacity .52s,visibility .52s}
 .drawing:not(.sounded) .tools{margin-right:108px}
 .drawing .tools{transition:margin-right .45s}
 .playing #music{opacity:.65}
@@ -97,7 +99,7 @@ dialog p{line-height:1.8}
 .drawing .tools{margin-left:auto;gap:6px}
 .drawing .tools button:not(#early){display:none}
 #early{display:none;filter:none;font-size:13px;border-radius:24px;width:auto;padding:0 12px;gap:7px}
-.drawing:not(.veil):not(.received) #early{display:flex;opacity:.81}
+.drawing:not(.veil):not(.received) #early,.unfolding:not(.received) #early{display:flex;opacity:.81}
 #early svg{width:17px}
 @media(max-width:640px),(max-height:540px){
  :root{--edge:3.6vw;--top:calc(14px + env(safe-area-inset-top));--bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -121,7 +123,7 @@ dialog p{line-height:1.8}
 #letter label span{float:right;letter-spacing:.02em;font:13px Georgia;color:#b7b3ae}
 #letter input,#letter textarea{font:16px/1.55 "Microsoft YaHei UI",sans-serif;border:1px solid #ffffff24;border-radius:11px;background:#03030850;color:#fffaf6;width:100%;user-select:text;padding:10px 13px;display:block;outline:0;resize:none}
 #letter input[hidden]{display:none}
-#letter textarea{height:92px}
+#letter textarea{height:92px;line-height:1.32}
 #letter input:focus,#letter textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--glow) 10%,transparent)}
 #letter ::placeholder{color:#aca9ab}
 #letter .gold{margin-top:22px;width:100%;letter-spacing:.1em;border-radius:12px}
@@ -140,42 +142,46 @@ dialog p{line-height:1.8}
  #letter h2{font-size:22px;margin-bottom:14px;text-align:center}
  #letter label{font-size:13px;margin:12px 0 6px}
  #letter input{height:41px}
- #letter textarea{height:70px}
+ #letter textarea{height:78px;padding:6px 10px}
  #letter .gold{margin-top:15px;height:42px}
  #letter .row{margin-top:6px}
  #letter #result{margin-top:0}
  #letter .close{right:10px;top:10px}
 }
-@media(max-width:365px){#letter .row svg{display:none}}
-@media(max-height:460px) and (orientation:landscape){
- #letter{width:96vw}#letter form{display:grid;grid-template-columns:1fr 310px}
- .folio{height:auto}.paper{padding:18px}
- #letter h2{text-align:left;font-size:20px}
+@media(max-width:365px),(max-width:630px) and (max-height:500px){
+ #letter .row svg{display:none}
+ #letter .row button{padding:0 2px}
+}
+@media(min-width:630px) and (max-width:770px) and (min-height:501px) and (max-height:780px){
+ #letter{width:96vw}
+ #letter form{display:grid;grid-template-columns:1fr 310px}
+ #letter .paper{padding:23px 19px 16px;border:0;border-left:1px solid #ffffff17}
+ #letter h2{text-align:left;margin-bottom:21px}
 }
 @media(max-width:355px){
  .drawing:not(.sounded) #early{padding:0 6px}
  .drawing:not(.sounded) #early svg{display:none}
  .tools{margin-right:40px}
 }
-@media(max-width:770px) and (max-height:700px) and (orientation:portrait){
+@media(max-width:629px) and (max-height:780px){
  #letter .paper{padding:12px 17px 9px}
  #letter h2{font-size:20px;margin-bottom:7px}
  #letter label{margin:7px 0 4px}
  #letter input{height:36px}
- #letter textarea{height:56px;padding:5px 10px}
+ #letter textarea{height:60px;padding:2px 9px;line-height:1.12}
  #letter .gold{margin-top:11px;height:39px}
  #letter .row{margin-top:3px}
- #letter .folio{width:min(100%,max(200px,(94dvh - 309px)*1.264));margin:auto}
+ #letter .folio{width:min(100%,max(164px,(94dvh - 313px)*1.264));margin:auto}
 }
-@media(max-height:500px) and (orientation:landscape){
+@media(max-height:500px) and (min-width:488px){
  #letter{width:min(96vw,880px);border-radius:16px}
- #letter form{display:grid;grid-template-columns:1fr min(47vw,340px)}
- #letter .paper{padding:12px 17px 6px}
+ #letter form{display:grid;grid-template-columns:1fr clamp(251px,47vw,340px)}
+ #letter .paper{padding:12px 17px 6px;border:0;border-left:1px solid #ffffff17}
  #letter .folio{width:min(100%,116dvh);margin:auto}
  #letter h2{font-size:19px;margin:0 0 7px}
  #letter label{margin:5px 0 4px}
  #letter input{height:36px}
- #letter textarea{height:56px;padding:4px 10px}
+ #letter textarea{height:60px;padding:2px 9px;line-height:1.12}
  #letter .gold{margin-top:9px;height:37px}
  #letter .row{margin-top:3px}
  #letter .row button{height:34px}
@@ -469,43 +475,50 @@ function createFir(){
     if(s>5.7)dot(x,y,z,s*9,5,.88*m,color);
   }
   const radius=f=>21+354*f**.88;
-  // 每片侧枝由互相缠绕的细小粒群组成。枝尖自然下垂，最外侧轻微回卷。
-  for(let j=0;j<17;j++){
-    let f=(j+.45)/16.45,rad=radius(f),count=7+floor(f*17);
+  // 分层松枝沿弧线伸展，细针从枝脉两侧散开，枝端挑起，暗部留出下一层的轮廓。
+  for(let j=0;j<11;j++){
+    const f=(j+.52)/10.52,rad=radius(f),count=9+floor(f*17);
     for(let i=0;i<count;i++){
-      let a=(i+rand()*.6)*tau/count+j*2.391, len=rad*range(.79,1.085);
-      let y=485-935*f+bell()*(17+21*f),drop=51+len*range(.23,.46),hook=range(9,43);
-      let bend=range(.04,.39),b=range(.44,1.2);
-      for(let m=0;m<23;m++){
-        let v=.11+.89*m/23;
+      const a=(i+rand()*.44)*tau/count+j*2.39,len=rad*range(.82,1.06);
+      const y=491-933*f+sin(a*3+j)*9+bell()*(7+6*f);
+      const drop=78+106*f,hook=range(23,49)+17*f;
+      const bend=range(.21,.49),b=range(.73,1.14);
+      for(let m=0;m<25;m++){
+        const v=.07+.91*m/25;
+        const u=a+v*bend-.11*sin(v*PI),dx=sin(u),dz=cos(u);
+        const branch=y+drop*(1-v)**1.7+hook*v**6;
         for(let side of [-1,1]){
-          let extend=(.19-.095*v)*len*range(.51,1.37)*side;
-          let rise=range(-25,8), drift=range(.03,.21)*len;
-          let heat=rand()**3;
-          for(let k=0;k<(7+10*f);k++){
-            let p=rand(),noise=rand()**2*25+3;
-            let r=v*len+p*drift*(1.12-v*.65)+noise*bell();
-            let u=a+v*bend+sin(v*5)*.08;
-            let X=r*sin(u)+p*extend*cos(u),Z=r*cos(u)-p*extend*sin(u);
-            let Y=y+drop*(1-v)**1.65+hook*v**7+p*rise-11*sin(p*PI)+noise*bell();
-            let gain=b*(.054+.49*heat+.18*rand())*(.16+1.21*v)*(.69+.55*p)*(.89+.42*f);
-            dot(X,Y,Z,range(.98,3.88),0,gain,.15+.62*rand()+.26*heat);
-            if(rand()>.993)lamp(X,Y,Z,range(2.7,7.8),range(.37,1.09));
+          const extend=side*(.13-.072*v)*len*range(.82,1.39);
+          const drift=(18+f*56)*(1.31-v*.81)*range(.65,1.35);
+          const rise=range(-28,1)+v**3*28,heat=rand()**3;
+          for(let k=0;k<13+10*f;k++){
+            const p=rand(),noise=1.37+rand()**4*16;
+            const r=v*len+p*drift+noise*bell(),cross=p*extend+noise*bell();
+            const X=r*dx+cross*dz,Z=r*dz-cross*dx;
+            const Y=branch+p*rise-7*sin(p*PI)+noise*bell();
+            const vein=1-smooth(p*4),tip=p**7;
+            const gain=b*(.081+.39*heat+.25*vein+.34*tip)*(.16+1.13*v);
+            dot(X,Y,Z,range(1.05,3.4),0,gain,.125+.55*rand()+.24*heat+.19*tip);
+            if(rand()>.994)lamp(X,Y,Z,range(3.1,8.2),range(.41,1.14));
           }
         }
       }
     }
   }
-  // 六股紧细的流丝和外侧的稀疏火星按弧长分布。
+  // 绕树的薄绸。随螺线扭转截面，迎光的一侧收成一条亮边。
   for(let i=0;i<53600;i++){
-    let u=1-(1-rand())**.73,a=startAngle+turns*tau*u;
-    const [X,Y,Z]=helix(u), loose=i>37200;
-    const section=(i%6-2.5)*.4, curl=a*1.17+section*.75;
-    const width=loose?6+rand()**2*54:1.45+rand()**3*7;
-    let dx=(9*sin(curl)+4*cos(a*2.6))*section+width*bell();
-    let dy=(10*cos(curl)+7*sin(.64*a))*section+width*bell();
+    const u=1-(1-rand())**.73,a=startAngle+turns*tau*u;
+    const [X,Y,Z]=helix(u);
+    const strand=i%13, edge=strand===0||strand===12;
+    const v=(strand-6)/6,twist=a*.81+.55*sin(a*1.47);
+    const loose=i>40900;
+    const width=loose?5+rand()**2*51:.95+rand()**3*3.4;
+    const arc=19*(1-.56*u),fold=(twist+v*.39);
+    const dx=arc*v*sin(fold)+width*bell();
+    const dy=arc*v*cos(fold)+width*bell();
     const x=X+sin(a)*dx,y=Y+dy,z=Z+cos(a)*dx;
-    dot(x,y,z,range(.89,loose?3.5:2.56),2,range(.11,loose?.65:.52),range(.15,.94),u);
+    const light=edge?1.85:.48+.26*cos(PI*v);
+    dot(x,y,z,range(.93,loose?3.57:2.55),2,range(.15,loose?.61:.53)*(loose?1:light),edge?.94:range(.12,.89),u);
     if(i%89===0){
       let size=range(3.3,6.8);
       dot(x,y,z,size,3,range(.32,.88),.91,u);
@@ -820,7 +833,7 @@ function silk(c,s,halo,warm,lit,white,tint){
   const open=smooth((time-1.53)/1.46);
   const style=themes.indexOf(s.theme);
   if(show<=0)return;
-  const colors=[[[255,163,46],[126,199,255]],[[92,223,255],[99,124,255]],[[255,46,103],[255,203,145]]];
+  const colors=[[[255,144,45],[148,211,255]],[[92,223,255],[99,124,255]],[[255,46,103],[255,203,145]]];
   const prior=s.last?themes.indexOf(s.last.theme):style, mix=s.shift??1;
   const rose=(prior===2?1-mix:0)+(style===2?mix:0);
   const moon=(prior===1?1-mix:0)+(style===1?mix:0);
@@ -837,56 +850,87 @@ function silk(c,s,halo,warm,lit,white,tint){
       if(t<1.24)break;
       const p=tip(t);
       const alpha=stroke(t)*tau*turns+startAngle;
-      const f=t*3.42+.65*sin(t*1.46)+braid*PI+rose*.59*sin(5.12*t)-moon*.72*cos(t*1.9);
+      const f=t*2.91+.55*sin(t*1.46)+braid*PI+rose*.59*sin(5.12*t)-moon*.72*cos(t*1.9);
       const width=smooth((t-1.4)/1.53)*(.26+.74*smooth((12.25-t)/3.34))*smooth((12.25-t)/1.12);
       const fan=smooth(age/(braid===1?.41:.68));
-      const spread=core?0:(braid===1?78:102)*width*fan;
+      const spread=core?0:(braid===1?83:115)*width*fan;
       const rad=spread*(.15+.81*cos(f));
       const x=p[0]+rad*sin(alpha)+spread*.48*sin(f*.5)*cos(alpha);
-      const y=p[1]+spread*sin(f)*(.88+.25*rose+.13*moon);
+      const lift=.36+.64*smooth((t-4.07)/1.28)+.58*(1-smooth((t-2.86)/.72));
+      const y=p[1]+spread*sin(f)*(.86+.14*rose+.05*moon)*lift;
       const Z=p[2]+rad*cos(alpha)-spread*.48*sin(f*.5)*sin(alpha);
       const [px,py,m,d]=project(s,[x,y,Z]);
-      const amp=(core?53+rose*24:braid===1?41:21)*m*(.31+.69*width)*sin(PI*min(1,v**.62))*min(1,v*27);
-      const twist=t*5.1-time*1.9+braid*3.44;
-      const pulse=core?1:.55+.61*Math.exp(-(((age-lag)/.17)**2));
-      const power=clamp(1-v)**(core?1.27:1.63)*gain*pulse*(.41+.59*smooth((d+380)/473));
-      trail.push([px,py,m,power,amp*sin(twist*.72),amp*cos(twist),amp*sin(twist*1.44)]);
+      // 取螺线的径向和竖直方向张开绸面，再让截面转动。越靠近树冠，光幅越小。
+      const turn=t*3.57-time*1.24+braid*2.47+.44*sin(t*2.31)+rose*.21*sin(t*4);
+      const amp=(core?88+rose*11:braid===1?46:27)*m*(.14+.86*width)*(.28+.72*lift)*
+        smooth(age/.49)*(1-smooth((age-1.06)/1.54))*smooth((t-1.24)/.82);
+      const radial=sin(turn), theta=alpha+s.yaw;
+      const tangent=amp*.19*sin(turn*.86);
+      const dx=amp*radial*sin(theta)+tangent*cos(theta),dy=-amp*(cos(turn)-s.pitch*radial*cos(theta));
+      const pulse=core?1:.67+.53*Math.exp(-(((age-lag)/.22)**2));
+      const power=(1-v)**1.23*gain*pulse*smooth((t-1.24)/.43)*(.43+.57*smooth((d+380)/473));
+      const sheen=.5+.5*sin(turn+theta*.36+time*1.82);
+      trail.push([px,py,m,power,dx,dy,sheen]);
     }
     if(trail.length<2)continue;
-    // 一束宽而透明的绸光，边沿由更细的金线描出，翻面时受光改变。
-    const threads=core?16:10;
-    for(let j=-3;j<threads;j++){
-      const body=j<0,u=body?0:2*j/(threads-1)-1;
-      const curve=u*u-.18;
-      c.strokeStyle=tint(j===-1||j===0?white:color,1);
-      const line=j===-3?72:j===-2?19:j===-1?(core?4.4:2.91):j===0||j===threads-1?1.72:1.31;
-      const gain=j===-3?.052:j===-2?.146:j===-1?(core?.95:.55):j===0||j===threads-1?.58:.35;
-      let x,y;
-      for(let i=0;i<trail.length;i++){
-        const [a,b,m,energy,dx,dy,dz]=trail[i];
-        x=body?a:a+u*dx+curve*dz*.53;
-        y=body?b:b+u*dy+curve*dx*.51;
-        if(!i){c.beginPath();c.moveTo(x,y);continue}
-        c.lineTo(x,y);
-        if(i%12===0||i===trail.length-1){
-          if(gain*energy<.005)break;
-          c.globalAlpha=clamp(gain*energy*(core?1:.87));
-          c.lineWidth=max(.52,line*m*(.42+.58*(1-i/N)));
-          c.stroke();c.beginPath();c.moveTo(x,y);
+    // 从外到内铺开半透明绸光，正反两面轮流迎光，内侧的珠光滑过折痕。
+    const layers=[
+      [1.09,.055,0,color],[.86,.11,0,color],[.51,.135,0,color],[.24,.165,0,lit],
+      [-.94,.95,1.52,lit],[.94,.78,1.31,lit],[-.76,.43,1.09,color],[.72,.52,.92,color],
+      [0,.69,1.65,white]
+    ];
+    for(let j=0;j<layers.length;j++){
+      if(!core&&(j===0||j===3||j===6||j===7))continue;
+      const [offset,opacity,line,ink]=layers[j];
+      c.fillStyle=c.strokeStyle=tint(ink,1);
+      const pearly=j===2||j===3||j===8;
+      function point(k,side){
+        const p=trail[k],e=offset*side+(pearly ? .53-1.06*p[6]:0);
+        c.lineTo(p[0]+p[4]*e,p[1]+p[5]*e);
+      }
+      const step=line?9:5;
+      for(let i=0;i<trail.length-1;i+=step){
+        const end=min(i+step,trail.length-1),mid=trail[(end+i)>>1],g=mid[6];
+        const gleam=line?(offset>0?g:1-g):g*g;
+        const light=mid[3]*opacity*(.65+.78*gleam)*(core?1:.84);
+        if(light<.006)continue;
+        c.globalAlpha=clamp(light);c.beginPath();
+        for(let k=i;k<=end;k++)point(k,1);
+        if(line){
+          c.lineWidth=max(.53,mid[2]*line*(.69+.52*gleam));c.stroke();
+        }else{
+          for(let k=end;k>=i;k--)point(k,-1);
+          c.fill();
         }
       }
+    }
+    // 沿绸边奔向笔尖的碎钻，经过翻折处时才折射出短暂的白光。
+    for(let j=0;j<(core?44:19);j++){
+      const [a,r,u,l]=dust[147+j+65*braid];
+      const k=((a+9-time*.17)%1)*N,i=floor(k);
+      if(i+1>=trail.length)continue;
+      const p=trail[i],q=trail[i+1],f=k-i;
+      const g=r>.5?p[6]:1-p[6],e=r>.5?.94:-.94;
+      const light=p[3]*smooth(k/12)*(.25+1.18*g**3)*(.44+.7*u);
+      if(light<.053)continue;
+      const x=p[0]+(q[0]-p[0])*f+e*(p[4]+(q[4]-p[4])*f);
+      const y=p[1]+(q[1]-p[1])*f+e*(p[5]+(q[5]-p[5])*f);
+      const size=(3+6*l)*p[2];
+      c.globalAlpha=clamp(light);
+      halo(x,y,size*3.6,color,.62);halo(x,y,size,white,1);
+      if(u>.72)sparkle(c,x,y,size*1.63,tint(white,1),.65);
     }
     c.fillStyle=tint(core?lit:color,1);
     for(let i=0;i<(core?1460:660);i++){
       const [a,b,r,u,l]=dust[(i+613*braid)%dust.length];
       const v=(a+time*(.25+.07*u))%1;
       const I=floor(v*N);if(I>=trail.length)continue;
-      const [x,y,m,bright,dx,dy,dz]=trail[I],next=trail[I+1]||trail[I];
+      const [x,y,m,bright,dx,dy]=trail[I],next=trail[I+1]||trail[I];
       if(bright<.009)continue;
       const e=r*2-1, phase=l*tau+v*5;
       const puff=m*(2+v**.74*(21+b**4*134));
-      const px=x+(next[0]-x)*(v*N-I)+dx*e+dz*.53*(e*e-.18)+puff*cos(phase);
-      const py=y+(next[1]-y)*(v*N-I)+dy*e+dx*.51*(e*e-.18)+puff*sin(phase)+m*68*v*v;
+      const px=x+(next[0]-x)*(v*N-I)+dx*e+puff*cos(phase);
+      const py=y+(next[1]-y)*(v*N-I)+dy*e+puff*sin(phase)+m*68*v*v;
       let twinkle=(.5+.5*sin(time*12+u*31))**3;
       const size=(.83+2*l*l+1.58*twinkle)*m;
       c.globalAlpha=clamp(bright*(.5+.78*twinkle));
@@ -1035,8 +1079,6 @@ function climax(c,s,halo,warm,lit,white,tint){
     halo(0,top,624,white,.86,.003);halo(0,top,268,lit,.29);
     c.restore();return;
   }
-  const glow=s.shine;
-  const rise=1-Math.exp(-t*5.3);
   const horizon=1-smooth((t-1.36)/1.57);
   c.save();c.globalAlpha=s.hit;
   halo(0,-53,1600,warm,.21);
@@ -1075,87 +1117,114 @@ function climax(c,s,halo,warm,lit,white,tint){
       sparkle(c,x,y,r*(1.48+glint*2.7),tint(white,1));
     }
   }
-  // 由一线光展成镂空星冕。刻度和圆弧以不同角速度展开。
-  c.save();c.translate(0,-43);c.scale(.23+.77*rise,.23+.77*rise);
-  const open=smooth(t/.49)*horizon;
-  function arc(r,a,b,l,g,col=lit){
-    c.globalAlpha=clamp(g*open);
-    c.lineWidth=l;c.strokeStyle=tint(col,1);
-    c.beginPath();c.arc(0,0,r,a,b);c.stroke();
-  }
-  for(let j=0;j<2;j++){
-    c.save();c.scale(j?1:-1,1);
-    const start=-PI*.5;
-    const end=start+PI*(.86+.14*rise)*smooth(t/.56);
-    arc(509,start,end,17,.067,warm);
-    arc(505,start,end,2.25,.63);
-    arc(519,start,end,1.28,.39);
-    arc(534,start,end,1.54,.25);
-    arc(613,start+.08,max(start+.08,end-.42),1.24,.25);
-    for(let i=0;i<12;i++){
-      let a=start+i*PI/12+.033*t;
-      if(a+.04>end)break;
-      const alpha=i>9?.25:.68;
-      arc(572,a+.025,min(a+.233,end),1.34,alpha);
-      arc(578,a+.068,max(a+.068,min(a+.192,end)),2.3,alpha*.44);
-      c.save();c.rotate(a);
-      c.strokeStyle=tint(lit,1);
-      c.globalAlpha=alpha*open;c.lineWidth=1.45;
-      c.beginPath();c.moveTo(544,0);c.lineTo(572,-8);c.lineTo(598,0);c.lineTo(572,8);c.closePath();c.stroke();
-      c.beginPath();c.moveTo(498,0);c.lineTo(i%3?611:712,0);c.stroke();
-      c.globalAlpha=.59*alpha*open;c.lineWidth=1.42;
-      c.beginPath();
-      for(let k=0;k<12;k++){
-        c.moveTo(538,0);c.lineTo(k%3?545:557,0);c.rotate(PI/144);
+  // 树心抬起两扇星羽。长羽先张，次羽顺势向下展开，末梢顺着风向脱落。
+  const vanish=smooth((t-1.59)/1.39);
+  const power=smooth(t/.36)*(1-vanish);
+  const wingWidth=min(1100,w/z*.417);
+  const tall=clamp(wingWidth/1000,.54,1);
+  if(power>.002){
+    const sprite=feather(s.theme);
+    c.save();c.scale(wingWidth/1000,1);
+    const back=-598-135*(1-tall);
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1);c.translate(0,28);
+      c.globalAlpha=power;
+      halo(500,-157,570,warm,.12,.81);
+      for(let row=0;row<3;row++){
+        const n=11-row*2;
+        for(let j=n-1;j>=0;j--){
+          const f=j/(n-1),u=f+row*.038;
+          const [p,q]=dust[j+row*24+49];
+          const life=t-.24*f-row*.061;
+          if(life<=0)continue;
+          const opening=1-Math.exp(-life*5.4);
+          const sweep=smooth((life-.01)/.95);
+          const curl=38*sin(3.2*t-1.8*f+side*.11);
+          const x0=98+172*f+row*12;
+          const y0=-110+312*f+58*row;
+          const lengthVariation=58*p+(j%3===0?41:0);
+          const x1=(990-454*u**1.48-145*row+lengthVariation)*opening+127*(1-opening);
+          const y1=(back+891*u**.89+row*107+curl+390*(1-sweep)+q*24-142*vanish)*opening+y0*(1-opening);
+          const dx=x1-x0,dy=y1-y0;
+          const length=Math.hypot(dx,dy);
+          const thickness=(.86+.24*q)*(1.31-.23*row-.43*f)*min(1,length/208);
+          const wave=Math.exp(-((life-.89-f*.37)**2)*22);
+          const alpha=power*smooth(life/.33)*(.69+.18*sin(3.4*t-f*3.3+row)+.13*wave)*(1-.24*row);
+          c.save();c.translate(x0,y0);c.rotate(Math.atan2(dy,dx));
+          c.globalAlpha=alpha;
+          c.drawImage(sprite,0,-224*thickness,length,360*thickness);
+          c.restore();
+          if(row===0){
+            const fire=max(wave,(.5+.5*cos(life*5.3-4.5*f))**8);
+            c.globalAlpha=alpha*(.5+.5*fire);
+            halo(x1,y1,65,lit,.36+.35*fire);
+            halo(x1,y1,161,lit,.82*fire,.009);
+            sparkle(c,x1,y1,5+fire*15,tint(white,1));
+            c.fillStyle=tint(lit,1);
+            for(let k=0;k<75;k++){
+              const [a,b,g,d,v]=dust[k+91*j+(side===1?1400:0)];
+              const age=(g+.68*t)%1;
+              const x=x1+age*(137*a-37)-b*37;
+              const y=y1+age*(190*d-170)+age*age*208*v-vanish*age*440;
+              const rad=.93+v**3*3.6;
+              c.globalAlpha=alpha*(1-age)*(.3+.64*b);
+              c.fillRect(x,y,rad,rad);
+            }
+          }
+        }
       }
-      c.stroke();
       c.restore();
-      if(i===0||i>9)continue;
-      const A=572*cos(a),B=572*sin(a);
-      c.globalAlpha=clamp(open*(.79+.21*cos(i*67+t*5)));
-      halo(A,B,93,warm,.81);halo(A,B,23,white,.93);
-      halo(A,B,i%3?96:273,lit,.98,.012);
-      c.save();c.translate(A,B);c.rotate(PI/2);halo(0,0,i%3?85:150,lit,.86,.021);c.restore();
     }
     c.restore();
   }
   c.restore();
-  // 从根部向两侧舒展的流金，每支由一簇具有不同初速度的星点组成。
-  c.save();
-  for(let j=0;j<12;j++){
-    const u=j/12,a=t-.045-j*.023;
-    if(a<0)break;
-    const fade=clamp(a*8)*horizon*(1-smooth((a-1.03)/1.3));
-    if(fade<.003)continue;
-    const lift=978+235*sin(u*4.3)-804*u*u;
-    const reach=450+u*1121;
-    const head=1-Math.exp(-a*2.84);
-    const drop=176+291*(1-u);
-    const trail=1-Math.exp(-max(0,a-.57)*2.1);
-    const power=j%3===0?1:.61;
-    const col=j%4===1?'185,215,255':lit;
-    c.fillStyle=tint(col,1);
-    for(let k=0;k<127;k++){
-      const [p,q,l,r,b]=dust[j*219+k];
-      const f=trail+(head-trail)*p;
-      const scatter=pow(q,3)*f*(48+39*a);
-      const x=120+reach*f**1.31+scatter*sin(39*b);
-      if(x>w/z*.54)continue;
-      const y=418-lift*f*(2-f)+drop*f*f+scatter*cos(r*tau)+(1-p)*a*(a+.39)*87+a*a*46*l;
-      const flicker=(.5+.5*sin(9*a+45*p))**5;
-      c.globalAlpha=clamp(power*fade*(.18+.58*p+.33*flicker));
-      const radius=.96+r*2.45+flicker*1.77;
-      c.fillRect(x,y,radius,radius);c.fillRect(-x,y,radius,radius);
-      if(k%25===0){halo(x,y,22,col,.38);halo(-x,y,22,col,.38)}
-    }
-    for(let d of [-1,1]){
-      const x=d*(120+reach*head**1.31),y=418-lift*head*(2-head)+drop*head*head+a*a*15;
-      c.globalAlpha=power*fade*(1-smooth((a-.35)/.77));
-      halo(x,y,89,warm,.59);halo(x,y,18,col,1);halo(x,y,99,lit,.91,.024);
+}
+
+// 羽轴与两侧分叉的细金丝一次绘制，展开时只更新关节与羽尖的位置。
+const plumes=new Map();
+function feather(theme){
+  if(plumes.has(theme))return plumes.get(theme);
+  const {core,accent,glow}=theme.wish;
+  const canvas=document.createElement('canvas');
+  canvas.width=1060;canvas.height=360;
+  const c=canvas.getContext('2d');
+  c.translate(0,224);c.globalCompositeOperation='lighter';c.lineCap='round';
+  const spine=u=>-120*sin(PI*u)*(1.55-2.31*u);
+  const g=c.createLinearGradient(0,0,1060,0);
+  g.addColorStop(0,glow+'00');g.addColorStop(.24,glow+'6d');
+  g.addColorStop(.63,accent+'ca');g.addColorStop(.92,core);g.addColorStop(1,core+'42');
+  for(const side of [-1,1]){
+    for(let k=0;k<136;k++){
+      const [p,q,a,b,v]=dust[k+85];
+      const u=.004+k/138,l=u+(1-u)*(.26+.4*u+.09*p);
+      const x=1054*u,y=spine(u);
+      const dx=1054*l;
+      const h=side*(side===1?78:40)*sin(PI*u)**.67*(.81+q*.29);
+      const dy=spine(l)+h*(1-l*.53);
+      c.strokeStyle=k%5?g:core;
+      c.lineWidth=.7+b*b*2.37;
+      c.globalAlpha=(.024+.24*v**6)*smooth(u*4);
+      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+(dx-x)*.44,spine((u+l)/2)+h*.27,dx,dy);c.stroke();
+      c.fillStyle=q>.41?accent:core;
+      for(let j=0;j<6;j++){
+        const [f,m,b,v,a]=dust[901+7*k+j];
+        const z=(1-f)*f*2;
+        const X=x+(dx-x)*(.44*z+f*f)+(v-.5)*27;
+        const Y=y*(1-f)**2+z*(spine((u+l)/2)+h*.27)+dy*f*f+(m-.5)*(9+17*b);
+        const r=.9+3.4*a**4;
+        c.globalAlpha=(.11+.79*b)*smooth(u*5);
+        c.fillRect(X,Y,r,r);
+      }
     }
   }
-  c.restore();
-  c.restore();
+  for(let i=0;i<4;i++){
+    c.strokeStyle=g;c.globalAlpha=[.047,.089,.41,.83][i];c.lineWidth=[39,14,4.5,1.41][i];
+    c.beginPath();c.moveTo(0,0);
+    for(let k=1;k<=80;k++)c.lineTo(k*1054/80,spine(k/80));
+    c.stroke();
+  }
+  plumes.set(theme,canvas);
+  return canvas;
 }
 
 function makeRenderer(canvas,gl,fir){
@@ -1327,7 +1396,7 @@ function makeRenderer(canvas,gl,fir){
     if(d<410.&&k<4.){
       float blur=1.-smoothstep(12.,410.,d);
       // 近景光斑放大时衰减亮度，给穿树镜头留出暗部。
-      px*=1.+blur*3.53;
+      px*=1.+blur*2.13;
       br*=(1.-blur*.91)/(1.+1.95*blur);
     }
     if(k>3.5&&k<7.9){px=min(px,470.);br*=1.-smoothstep(.22,.59,passage);}
@@ -1366,6 +1435,17 @@ function makeRenderer(canvas,gl,fir){
       float dive=smoothstep(.02,.28,passage)*(1.-smoothstep(47.,305.,d));
       p=mix(p,target+offset*(1.+1.84*fly),dive);
       p=mix(p,target,morph)+offset;
+      // 镜头穿过星核，近景沿半径让出中心，远景沿旋臂接入雪晶。
+      if(passage>.18){
+        float spinIn=fly*smoothstep(.18,.57,passage);
+        vec2 local=p-charm.xy;
+        float radius=length(local)/disk;
+        float turn=spinIn*(2.4/(radius+.65)+morph*1.6);
+        vec2 dir=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*normalize(local+vec2(.001));
+        float stream=cos(phase*4.+radius*5.);
+        float bend=.35+.066*stream+.11*spiral.w;
+        p=charm.xy+dir*disk*(radius+spinIn*bend);
+      }
       vec3 tint=mix(light,bright,.18+.49*shimmer+.24*tone);
       tint=mix(tint,ice,.72*spark+.18*shimmer);
       col=mix(col,tint,morph);
@@ -2254,7 +2334,7 @@ function* setting(name,text,tall){
   const gap=words.length<=6?.074:.023;
   const room=671-(name?131:0)-(standard?130:0);
   const mainSize=min(302,1328/max(...lines.map(x=>width(x,faceMain,gap))),room/(lines.length*1.27-.27));
-  if(name)rows.push([name,min(110,1280/width(name,face,.115)),face,.115,1]);
+  if(name)rows.push([name,min(110,.79*mainSize,1180/width(name,face,.115)),face,.115,1]);
   for(let line of lines)rows.push([line,mainSize,faceMain,gap,0]);
   if(standard)rows.push([defaultWish,95,face,.116,1]);
   const heights=rows.map(([,size,,,small],i)=>size+(i===0?0:small||rows[i-1][4]?48:size*.27));
@@ -2546,9 +2626,60 @@ function winterNight(c,s,W,H){
     }
   }
   if(travel>0)throughStars(c,s,travel,W,H);
+  const tide=view*smooth((W/H-.56)/.82)*(opening?smooth((t-8.1)/2.83):1);
+  if(tide>.01)lakeSilk(c,s,W,H,tide*(.56-.48*s.shine));
   const form=opening?smooth((t-4.15)/2.28)*(1-s.pull)*(1-s.hit*.65):1;
   const depth=(1-smooth((s.passage||0)*2.5))*(1-smooth(s.blend*2.4));
   if(form*depth>.01)garland(c,s,form*depth*(1-phrase*.18));
+  c.restore();
+}
+
+// 沿着两侧湖岸卷入树根的星流，掠过水面后只留一层低亮度倒影。
+function lakeSilk(c,s,W,H,level){
+  const {accent,glow,core}=s.theme.wish;
+  const t=reduced?0:s.t,unit=min(W/1300,H/740);
+  const bank=s.y+s.zoom*501;
+  const width=W*.5, high=min(H*.124,W*.089);
+  c.save();c.translate(W*.5,bank);
+  for(const side of [-1,1]){
+    c.save();c.scale(side,1);
+    const phase=side*1.6+.65*t;
+    const y=(u,j)=>{
+      const swell=.56+.21*sin(5.3*u+phase);
+      const twist=sin(10*u+side*1.8-t*.42+j*.75);
+      return high*(.08-u*u*swell+u*(.31*sin(8*u-1.7+phase*.4)+j*twist*.39));
+    };
+    const grad=c.createLinearGradient(0,0,width,0);
+    grad.addColorStop(0,core+'00');grad.addColorStop(.25,accent+'55');
+    grad.addColorStop(.61,accent);grad.addColorStop(1,glow+'aa');
+    c.strokeStyle=grad;
+    for(let i=0;i<22;i++){
+      const j=i/10.5-1;
+      c.globalAlpha=level*(i%8===0?.31:.09);
+      c.lineWidth=max(.51,unit*(i%8===0?1.14:.81));
+      c.beginPath();
+      for(let k=0;k<74;k++){
+        const u=k/71;
+        c.lineTo(width*u,y(u,j));
+      }
+      c.stroke();
+    }
+    for(let k=0;k<1030;k++){
+      const [p,q,b,v,a]=dust[k+(side<0?0:1630)];
+      const u=.12+.91*p;
+      const x=width*u,dy=y(u,2*q-1)+(v-.5)*high*(.065+.68*b**4);
+      const flick=(.5+.5*sin(a*47+t*2.05))**7;
+      const r=max(.6,unit*(.52+.96*v+.7*flick));
+      c.globalAlpha=level*smooth((u-.12)*3)*(.26+.73*flick)*(.62+.38*a);
+      c.fillStyle=b>.62?core:accent;c.fillRect(x,dy,r,r);
+      if(flick>.84&&v>.973)sparkle(c,x,dy,r*3.7,core);
+      if(dy<0&&k%3===1){
+        c.globalAlpha*=.41;
+        c.fillRect(x+sin(.25*dy+t*2)*4,-dy*.91,r*4.6,r*.54);
+      }
+    }
+    c.restore();
+  }
   c.restore();
 }
 
@@ -2648,11 +2779,11 @@ function garland(c,s,opacity){
 function stage(s,W,H,f,portrait){
   const zoom=portrait?min(W*.00087,H*.000359):min(W*.000388,H*.000616);
   const x=portrait?.5:.239;
-  const bank=portrait?.469:.769;
+  const bank=portrait?.469:.769-.083*(1-smooth((W/H-.94)/.43));
   s.x=s.x*(1-f)+W*x*f;s.y=s.y*(1-f)+(bank*H-zoom*507)*f;
   s.zoom=s.zoom*(1-f)+zoom*f;
-  s.px=W*(portrait?.5:.694);s.py=H*(portrait?.683:.431);
-  s.wordScale=portrait?min(W/1490,H/1970):min(W/2600,H/1370);
+  s.px=W*(portrait?.5:.694);s.py=H*(portrait?.696+.063*smooth((W/H-.46)/.34):.431);
+  s.wordScale=portrait?min(W/1530,H/2230):min(W/2600,H/1370);
   s.bank=bank*H;s.width=W;s.height=H;s.tall=portrait;
 }
 function quill(c,s,plan){
@@ -3032,6 +3163,21 @@ function quill(c,s,plan){
   if(end>.53){
     const opacity=smooth((end-.53)/.56),flare=Math.exp(-((end-.94)**2)*20);
     const y=py(-plan.bottom-141);
+    // 末笔凝成同一枚雪晶，两侧各留三缕细小的羽纹作落款。
+    if(opacity>.01){
+      const stamp=feather(s.theme);
+      for(const side of [-1,1]){
+        c.save();c.translate(X,y);c.scale(side*scale,scale);
+        for(let j=0;j<3;j++){
+          const len=(292-54*j)*smooth((end-.56-.055*j)/.78);
+          c.globalAlpha=f*opacity*(.79-.17*j);
+          c.save();c.translate(109,j*6-4);c.rotate(-.116+.126*j);
+          c.drawImage(stamp,0,-37,len,61);
+          c.restore();
+        }
+        c.restore();
+      }
+    }
     crystal(X,y,scale*(.195+.033*flare),1.52+.21*sin(t*.91),opacity,true);
     jewel(X,y,137*flare,opacity*flare,.2*sin(t));
     halo(X,y,scale*383,aura,opacity*.24,.042);
@@ -3097,7 +3243,7 @@ function direct(state){
   state.pitch+=(entryPitch-state.pitch)*ease;
   state.zoom*=1+(entryScale-1)*ease;
   state.disk=min(w*.48,h*.62)*(1+.36*(ramp(2.63,3.15)-ramp(3.5,5.1)));
-  state.yaw=showRotation+.089*(age-start)+.73*(ramp(0,3.96)-smooth(start/3.96))+3.12*ramp(9.96,13.6);
+  state.yaw=showRotation+.089*(t-performanceStart-start)+.73*(ramp(0,3.96)-smooth(start/3.96))+3.12*ramp(9.96,13.6);
   state.travel=instantShow||fromCharm>.01?0:ramp(1.22,2.44)*(1-ramp(2.8,4.23));
   stage(state,w,h,phrase,mobile);
   if(m>0||state.bridge)frameCharm(state,ramp(4.22,5.86));
@@ -3261,7 +3407,9 @@ function frame(now){
   if(t<16||nightShow)t=chimes.clock(t,dt);
   intro=reduced&&!manualIntro?1.3:min(1.3,stroke(t));
   document.body.classList.toggle('drawing',intro<1.3||autoplay&&t<16);
-  document.body.classList.toggle('veil',intro<1.164&&t<1.32);
+  const finaleFocus=autoplay&&menu.hidden&&!dlg.open&&t>=12.03&&t<16;
+  document.body.classList.toggle('veil',intro<1.164&&t<1.32||finaleFocus);
+  document.body.classList.toggle('unfolding',finaleFocus);
   blend=clamp(blend+(galaxy?1:-1)*dt*(reduced?4:.54));
   let ease=blend*blend*(3-2*blend);
   if(!pointers.size){
